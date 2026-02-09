@@ -1,0 +1,40 @@
+version: '3.8'
+
+services:
+  asterisk:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: asterisk-lab-v2
+    restart: unless-stopped
+
+    # Network configuration
+    network_mode: bridge
+
+    # Port mappings for SIP and RTP
+    ports:
+      - '5060:5060/udp' # SIP signaling
+      - '10000-10100:10000-10100/udp' # RTP media (audio)
+
+    # Environment variables
+    environment:
+      - EXTERNAL_IP=${EXTERNAL_IP:-auto}
+
+    # Volume mounts for configuration (optional - for easy editing)
+    volumes:
+      - ./config/pjsip.conf:/etc/asterisk/pjsip.conf:ro
+      - ./config/extensions.conf:/etc/asterisk/extensions.conf:ro
+      - asterisk-sounds:/var/lib/asterisk/sounds
+      - asterisk-logs:/var/log/asterisk
+
+    # Health check
+    healthcheck:
+      test: ['CMD', 'asterisk', '-rx', 'core show version']
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  asterisk-sounds:
+  asterisk-logs:

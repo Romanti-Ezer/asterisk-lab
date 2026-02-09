@@ -1,0 +1,19 @@
+# Ignore generated files
+config/pjsip.conf
+
+# Environment file with secrets
+.env
+
+# Docker volumes
+volumes/
+
+# Logs
+*.log
+
+# Backup files
+*.bak
+*~
+
+# OS specific
+.DS_Store
+Thumbs.db
